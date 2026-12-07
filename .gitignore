@@ -2,7 +2,7 @@ node_modules/
 dist/
 .DS_Store
 .worktrees/
-Project_Vault_knowledge
+pvk
 legacy/
 *.tsbuildinfo
 
