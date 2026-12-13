@@ -187,3 +187,26 @@ export async function deletePayloadApi(id) {
   }
   return data;
 }
+
+/**
+ * Ask the backend AI endpoint for a payload draft. The response is a draft
+ * only: it is never persisted until the user confirms the form.
+ */
+export async function requestAiPayloadDraftApi(text) {
+  const res = await fetch(`${API_BASE}/ai/payload-draft`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...authHeaders(),
+    },
+    body: JSON.stringify({ text }),
+  });
+
+  const data = await readBody(res);
+  handleUnauthorized(res);
+  if (!res.ok) {
+    throw apiError(res, data, `Gagal membuat draft AI (${res.status})`);
+  }
+  return data;
+}

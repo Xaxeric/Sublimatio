@@ -15,6 +15,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import Modal from "./Modal.jsx";
+import { requestAiPayloadDraftApi } from "../api/payloads.js";
 import {
   ALLOWED_MIME_TYPES,
   MAX_FILE_SIZE_BYTES,
@@ -30,6 +31,18 @@ const TTL_OPTIONS = [
   { value: 300, label: "5 Minutes" },
   { value: 900, label: "15 Minutes" },
 ];
+
+/** Map an AI-suggested TTL onto the nearest option this form can display. */
+function snapTtl(value) {
+  if (!Number.isFinite(value)) return 300;
+  return TTL_OPTIONS.reduce(
+    (best, option) =>
+      Math.abs(option.value - value) < Math.abs(best - value)
+        ? option.value
+        : best,
+    TTL_OPTIONS[0].value,
+  );
+}
 
 const EMPTY_FORM = {
   type: "text",
@@ -51,6 +64,9 @@ const EMPTY_FORM = {
 export default function PayloadForm({ onAddPayload, onClose }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
+  const [aiText, setAiText] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNotice, setAiNotice] = useState("");
   const fileRef = useRef(null);
 
   const update = (field) => (event) => {
@@ -60,6 +76,40 @@ export default function PayloadForm({ onAddPayload, onClose }) {
 
   const updateValue = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  /**
+   * AI fills the controlled inputs only. Saving still needs the submit button,
+   * so a bad or injected draft never reaches the payload store by itself.
+   */
+  const handleGenerateDraft = async () => {
+    const text = aiText.trim();
+    if (text.length < 3) {
+      setError("Tulis deskripsi minimal 3 karakter untuk draft AI.");
+      return;
+    }
+
+    setAiBusy(true);
+    setError("");
+    setAiNotice("");
+
+    try {
+      const draft = await requestAiPayloadDraftApi(text);
+      setForm({
+        type: draft.type,
+        name: draft.name ?? "",
+        textValue: draft.type === "text" ? draft.content ?? "" : "",
+        urlValue: draft.type === "link" ? draft.url ?? "" : "",
+        ttl: snapTtl(Number(draft.totalTTL)),
+      });
+      setAiNotice(
+        "Draft AI sudah mengisi form. Belum tersimpan: periksa field lalu tekan Tambah Payload untuk menyimpan.",
+      );
+    } catch (err) {
+      setError(err?.message || "Gagal membuat draft AI.");
+    } finally {
+      setAiBusy(false);
+    }
   };
 
   const handleSubmit = (event) => {
@@ -160,6 +210,40 @@ export default function PayloadForm({ onAddPayload, onClose }) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2 border border-border p-3">
+          <Label htmlFor="ai-draft-text" className={labelClass}>
+            Describe Payload For AI Draft
+          </Label>
+          <Textarea
+            id="ai-draft-text"
+            rows="3"
+            value={aiText}
+            onChange={(event) => setAiText(event.target.value)}
+            placeholder="e.g., a text note called Deploy Token with value hunter2 that expires in 5 minutes"
+            className="px-3.5 py-2.5 text-sm"
+          />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Draft only. Nothing is saved until you press Tambah Payload.
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleGenerateDraft}
+              disabled={aiBusy || aiText.trim().length < 3}
+              className="px-4 py-2 text-xs uppercase tracking-wider"
+            >
+              {aiBusy ? "Membuat draft..." : "AI Draft"}
+            </Button>
+          </div>
+        </div>
+
+        {aiNotice && (
+          <p className="border border-border bg-secondary/50 px-3 py-2.5 text-xs leading-relaxed text-foreground">
+            {aiNotice}
+          </p>
+        )}
+
         <div>
           <Label htmlFor="add-type" className={labelClass}>
             Payload Type
