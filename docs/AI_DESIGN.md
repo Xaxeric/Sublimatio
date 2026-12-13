@@ -13,7 +13,7 @@ draft is persisted.
 | React + Vite      |        | NestJS              |        | Groq API          |
 |                   |        |                     |        |                   |
 | PayloadForm       |        | AuthModule          |        | chat/completions  |
-|  [AI draft]       |        |  JwtAuthGuard       |        | llama-3.3-70b     |
+|  [AI draft]       |        |  JwtAuthGuard       |        | gpt-oss-120b      |
 |  [Tambah Payload] |        |                     |        |                   |
 +---------+---------+        +----------+----------+        +---------+---------+
           |                             |                             |
@@ -75,7 +75,7 @@ suggestion, and the backend payload store still validates on `POST /payloads`.
 | Guard | `JwtAuthGuard`, the same `passport-jwt` guard used by `/payloads` |
 | DTO | `PayloadDraftRequestDto`: `text` string, min 3, max 2000; extra fields rejected by the existing global `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted: true`) |
 | Provider | Groq OpenAI-compatible endpoint `https://api.groq.com/openai/v1/chat/completions` |
-| Model | `llama-3.3-70b-versatile` (overridable with `GROQ_MODEL`) |
+| Model | `openai/gpt-oss-120b` (overridable with `GROQ_MODEL`) |
 | Key storage | `GROQ_API_KEY` in `backend/.env`, loaded by `process.loadEnvFile()` at bootstrap. Never in the frontend bundle, never in git, never in a log line. |
 | Key transport | `Authorization: Bearer <GROQ_API_KEY>` from backend to Groq only |
 | Timeout | 15 seconds via `AbortSignal` |

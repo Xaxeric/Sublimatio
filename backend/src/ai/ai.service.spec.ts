@@ -72,7 +72,7 @@ describe('AiService', () => {
       'Bearer test-groq-key',
     );
     const body = JSON.parse(String(init.body));
-    expect(body.model).toBe('llama-3.3-70b-versatile');
+    expect(body.model).toBe('openai/gpt-oss-120b');
     expect(body.response_format).toEqual({ type: 'json_object' });
     expect(body.messages[1].content).toContain('a staging url for the room');
   });
