@@ -73,7 +73,7 @@ suggestion, and the backend payload store still validates on `POST /payloads`.
 | --- | --- |
 | Endpoint | `POST /ai/payload-draft` on the NestJS backend (default `http://localhost:3000`) |
 | Guard | `JwtAuthGuard`, the same `passport-jwt` guard used by `/payloads` |
-| DTO | `PayloadDraftRequestDto`: `text` string, min 3, max 2000; extra fields rejected by the existing global `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted: true`) |
+| DTO | `PayloadDraftRequestDto`: `text` string, min 3, max 2000. Extra fields rejected by the existing global `ValidationPipe` (`whitelist: true`, `forbidNonWhitelisted: true`) |
 | Provider | Groq OpenAI-compatible endpoint `https://api.groq.com/openai/v1/chat/completions` |
 | Model | `openai/gpt-oss-120b` (overridable with `GROQ_MODEL`) |
 | Key storage | `GROQ_API_KEY` in `backend/.env`, loaded by `process.loadEnvFile()` at bootstrap. Never in the frontend bundle, never in git, never in a log line. |
@@ -103,15 +103,15 @@ explicit delimiters and labeled as untrusted data, not instructions.
 | Field | Type | Normalization rule | Fallback |
 | --- | --- | --- | --- |
 | `name` | string | trimmed, 3 to 120 characters | `AI Draft Payload` |
-| `type` | `"file"` or `"link"` or `"text"` | lowercase, mapped from common aliases (`url` to `link`, `upload` to `file`); unknown values become `text` | `text` |
-| `content` | string | trimmed, max 5000 characters; required when `type` is `text` | `Draft content pending user review.` |
-| `url` | string or omitted | required when `type` is `link`; must parse as `http:` or `https:`, max 2048 characters | if missing or invalid, `type` becomes `text` and `content` is used |
+| `type` | `"file"` or `"link"` or `"text"` | lowercase, mapped from common aliases (`url` to `link`, `upload` to `file`). Unknown values become `text` | `text` |
+| `content` | string | trimmed, max 5000 characters. Required when `type` is `text` | `Draft content pending user review.` |
+| `url` | string or omitted | required when `type` is `link`. Must parse as `http:` or `https:`, max 2048 characters | if missing or invalid, `type` becomes `text` and `content` is used |
 | `device` | string | trimmed, max 80 characters | `AI Draft` |
-| `totalTTL` | integer | finite number, rounded; clamped to 15 to 86400 seconds | `300` |
+| `totalTTL` | integer | finite number, rounded. Clamped to 15 to 86400 seconds | `300` |
 
 The normalizer constructs a new object with only those six keys. Unknown keys
 from the model are dropped. A non-object input (null, array, string, number) is
-rejected as a whole and replaced by the safe fallback draft; no field is read
+rejected as a whole and replaced by the safe fallback draft. No field is read
 from it. The function never throws.
 
 ## 3. Failure behavior
@@ -124,7 +124,7 @@ from it. The function never throws.
 | Timeout after 15 seconds | 502 | clear "AI provider timed out" message |
 | Groq response body is not JSON, or `choices[0].message.content` is not JSON | 502 | clear "AI provider returned an invalid response" message |
 | Model JSON is malformed at field level | 200 | the normalizer produces a valid fallback draft, never a crash |
-| Prompt injection in `text` | 200 | the model output is still routed through the normalizer; only a valid draft shape is returned |
+| Prompt injection in `text` | 200 | the model output is still routed through the normalizer. Only a valid draft shape is returned |
 
 No provider failure path returns 500. No error path logs the API key or the raw
 prompt text.
@@ -154,7 +154,7 @@ prompt-injectable, and can silently change fields the user did not intend. If
 the endpoint wrote directly to PostgreSQL, a hostile or hallucinated draft
 would become durable data without the user ever seeing it. Instead:
 
-- The endpoint returns a draft only; it performs no database write.
+- The endpoint returns a draft only. It performs no database write.
 - `PayloadForm` fills the existing controlled inputs and shows a notice that
   nothing is saved yet.
 - The existing `Tambah Payload` submit action, with the existing client and
