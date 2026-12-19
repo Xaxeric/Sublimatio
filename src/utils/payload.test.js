@@ -162,3 +162,201 @@ describe("sortPayloads", () => {
     expect(sortPayloads(list, "unknown").map((p) => p.id)).toEqual(["a", "b"]);
   });
 });
+
+// Contract tests for three pure helpers, structured Arrange-Act-Assert.
+// filterPayloads: must return a new filtered array matching type and
+// case-insensitive query across name/content/url; must not mutate input;
+// unknown filter type matches nothing; missing text fields never throw.
+describe("filterPayloads contract", () => {
+  const list = [
+    payload({
+      id: "file",
+      type: "file",
+      name: "Release-Notes.PDF",
+      content: null,
+      url: null,
+    }),
+    payload({
+      id: "link",
+      type: "link",
+      name: "Docs",
+      content: null,
+      url: "https://example.com/runbook",
+    }),
+    payload({
+      id: "text",
+      type: "text",
+      name: "Note",
+      content: "Deploy checklist",
+      url: null,
+    }),
+  ];
+
+  it("happy path: matches query across name, content and url case-insensitively", () => {
+    // Arrange
+    const byName = list;
+    const byContent = list;
+    const byUrl = list;
+
+    // Act
+    const nameResult = filterPayloads(byName, "all", "RELEASE");
+    const contentResult = filterPayloads(byContent, "all", "checklist");
+    const urlResult = filterPayloads(byUrl, "all", "RUNBOOK");
+
+    // Assert
+    expect(nameResult.map((p) => p.id)).toEqual(["file"]);
+    expect(contentResult.map((p) => p.id)).toEqual(["text"]);
+    expect(urlResult.map((p) => p.id)).toEqual(["link"]);
+  });
+
+  it("edge: empty query keeps all types while a type filter narrows them", () => {
+    // Arrange
+    const input = list;
+
+    // Act
+    const all = filterPayloads(input, "all", "");
+    const links = filterPayloads(input, "link", "");
+
+    // Assert
+    expect(all.map((p) => p.id)).toEqual(["file", "link", "text"]);
+    expect(links.map((p) => p.id)).toEqual(["link"]);
+  });
+
+  it("edge: unknown filter type returns empty and null text fields do not throw", () => {
+    // Arrange
+    const input = list;
+
+    // Act
+    const unknownType = filterPayloads(input, "video", "");
+    const missingFields = filterPayloads(input, "file", "anything");
+
+    // Assert
+    expect(unknownType).toEqual([]);
+    expect(missingFields).toEqual([]);
+  });
+
+  it("invalid input: empty list returns a new empty array without mutating source", () => {
+    // Arrange
+    const input = list;
+    const snapshot = input.map((p) => ({ ...p }));
+
+    // Act
+    const result = filterPayloads(input, "all", "e");
+
+    // Assert
+    expect(filterPayloads([], "all", "x")).toEqual([]);
+    expect(result).not.toBe(input);
+    expect(input).toEqual(snapshot);
+  });
+});
+
+// sortPayloads: must return a sorted copy for the four known keys and keep
+// the original order for an unknown key; must not mutate the input array.
+describe("sortPayloads contract", () => {
+  const list = [
+    payload({ id: "b", name: "beta", remainingTTL: 20 }),
+    payload({ id: "a", name: "Alpha", remainingTTL: 90 }),
+    payload({ id: "c", name: "Gamma", remainingTTL: 5 }),
+  ];
+
+  it("happy path: orders numerically by TTL in both directions", () => {
+    // Arrange
+    const input = list;
+
+    // Act
+    const asc = sortPayloads(input, "ttl-asc");
+    const desc = sortPayloads(input, "ttl-desc");
+
+    // Assert
+    expect(asc.map((p) => p.id)).toEqual(["c", "b", "a"]);
+    expect(desc.map((p) => p.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("edge: orders names with localeCompare in both directions", () => {
+    // Arrange
+    const input = list;
+
+    // Act
+    const asc = sortPayloads(input, "name-asc");
+    const desc = sortPayloads(input, "name-desc");
+
+    // Assert
+    expect(asc.map((p) => p.id)).toEqual(["a", "b", "c"]);
+    expect(desc.map((p) => p.id)).toEqual(["c", "b", "a"]);
+  });
+
+  it("edge: unknown sort key preserves input order", () => {
+    // Arrange
+    const input = list;
+
+    // Act
+    const result = sortPayloads(input, "created-at");
+
+    // Assert
+    expect(result.map((p) => p.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("invalid input: empty list returns empty and source array is untouched", () => {
+    // Arrange
+    const input = list;
+    const snapshot = input.map((p) => p.id);
+
+    // Act
+    const sorted = sortPayloads(input, "ttl-asc");
+
+    // Assert
+    expect(sortPayloads([], "ttl-asc")).toEqual([]);
+    expect(sorted).not.toBe(input);
+    expect(input.map((p) => p.id)).toEqual(snapshot);
+  });
+});
+
+// formatTTL: must render 0s for zero/negative, seconds under a minute,
+// whole minutes without seconds, and "Xm Ys" otherwise; never negative.
+describe("formatTTL contract", () => {
+  it("happy path: formats seconds, whole minutes and mixed minutes", () => {
+    // Arrange
+    const values = { seconds: 45, minute: 60, mixed: 125 };
+
+    // Act
+    const seconds = formatTTL(values.seconds);
+    const minute = formatTTL(values.minute);
+    const mixed = formatTTL(values.mixed);
+
+    // Assert
+    expect(seconds).toBe("45s");
+    expect(minute).toBe("1m");
+    expect(mixed).toBe("2m 5s");
+  });
+
+  it("edge: minute boundaries round down and never round up", () => {
+    // Arrange
+    const belowMinute = 59;
+    const oneSecondOver = 61;
+    const hour = 3600;
+
+    // Act
+    const under = formatTTL(belowMinute);
+    const over = formatTTL(oneSecondOver);
+    const hourResult = formatTTL(hour);
+
+    // Assert
+    expect(under).toBe("59s");
+    expect(over).toBe("1m 1s");
+    expect(hourResult).toBe("60m");
+  });
+
+  it("invalid input: zero and negative durations clamp to 0s", () => {
+    // Arrange
+    const zero = 0;
+    const negative = -12;
+
+    // Act
+    const zeroResult = formatTTL(zero);
+    const negativeResult = formatTTL(negative);
+
+    // Assert
+    expect(zeroResult).toBe("0s");
+    expect(negativeResult).toBe("0s");
+  });
+});

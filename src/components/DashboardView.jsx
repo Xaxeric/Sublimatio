@@ -44,6 +44,15 @@ export default function DashboardView({
   const [filter, setFilter] = useState("all");
   const [sortBy, setSortBy] = useState("ttl-asc");
   const [query, setQuery] = useState("");
+  // Search text is shown immediately in the input, but filtering waits 250 ms
+  // after the last keystroke so each character does not re-filter and re-sort.
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window !== "undefined") {
       return window.innerWidth > 768;
@@ -68,8 +77,12 @@ export default function DashboardView({
   }, [payloads, editingPayload]);
 
   const visiblePayloads = useMemo(
-    () => sortPayloads(filterPayloads(payloads, filter, query), sortBy),
-    [payloads, filter, query, sortBy],
+    () =>
+      sortPayloads(
+        filterPayloads(payloads, filter, debouncedQuery),
+        sortBy,
+      ),
+    [payloads, filter, debouncedQuery, sortBy],
   );
 
   const inspected = payloads.find((payload) => payload.id === inspectId);
@@ -119,6 +132,7 @@ export default function DashboardView({
           <Separator />
 
           <PayloadList
+            key={`${filter}|${sortBy}|${debouncedQuery}`}
             payloads={visiblePayloads}
             entityName={ENTITY_NAME}
             onSublimate={onSublimate}
