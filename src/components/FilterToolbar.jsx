@@ -12,10 +12,9 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const FILTERS = [
-  { value: "all", label: "All Items" },
-  { value: "file", label: "Files" },
-  { value: "link", label: "Links" },
-  { value: "text", label: "Text Snippets" },
+  { value: "all", label: "All" },
+  { value: "image", label: "Images" },
+  { value: "text", label: "Text" },
 ];
 
 /**
@@ -37,14 +36,17 @@ export default function FilterToolbar({
   onQueryChange,
 }) {
   return (
-    <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
-      <Tabs value={filter} onValueChange={onFilterChange}>
-        <TabsList variant="line" className="h-auto gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1">
+    <div className="flex min-w-0 flex-col items-stretch justify-between gap-4 lg:flex-row lg:items-center">
+      <Tabs value={filter} onValueChange={onFilterChange} className="min-w-0">
+        <TabsList
+          variant="line"
+          className="h-auto w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1 sm:w-auto"
+        >
           {FILTERS.map((option) => (
             <TabsTrigger
               key={option.value}
               value={option.value}
-              className="rounded-md px-3 py-1.5 text-xs font-medium"
+              className="flex-1 rounded-md px-3 py-1.5 text-xs font-medium"
             >
               {option.label}
             </TabsTrigger>
@@ -52,8 +54,8 @@ export default function FilterToolbar({
         </TabsList>
       </Tabs>
 
-      <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
-        <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
+        <div className="flex min-w-0 items-center gap-2">
           <Label
             htmlFor="sort-select"
             className="hidden text-xs font-normal text-muted-foreground sm:inline"
@@ -63,7 +65,7 @@ export default function FilterToolbar({
           <Select value={sortBy} onValueChange={onSortChange}>
             <SelectTrigger
               id="sort-select"
-              className="w-auto min-w-40 text-xs"
+              className="w-auto min-w-0 text-xs sm:min-w-40"
             >
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
@@ -76,7 +78,7 @@ export default function FilterToolbar({
           </Select>
         </div>
 
-        <div className="relative w-full sm:w-64">
+        <div className="relative min-w-0 w-full sm:w-56 lg:w-64">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"

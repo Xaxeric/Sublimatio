@@ -9,14 +9,14 @@ import {
 } from "@/components/ui/tooltip";
 
 /**
- * Application header: entity title, description and the primary action button.
+ * Application header: entity title, description and an optional primary action.
  * Also supports toggling the dashboard sidebar panel.
  *
  * @param {string} title     Entity-facing heading (e.g. "Buffer").
  * @param {string} subtitle  Short explanation of the view.
- * @param {string} actionLabel Label of the primary action button.
- * @param {Function} onAction Callback fired when the primary action is clicked.
- * @param {Function} onToggleSidebar Callback fired to toggle the sidebar panel.
+ * @param {string} [actionLabel] Label of the primary action button.
+ * @param {Function} [onAction] Callback fired when the primary action is clicked.
+ * @param {Function} [onToggleSidebar] Callback fired to toggle the sidebar panel.
  * @param {boolean} sidebarOpen Current state of the sidebar panel.
  */
 export default function AppHeader({
@@ -79,12 +79,14 @@ export default function AppHeader({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <Button type="button" onClick={onAction}>
-          <Plus className="size-4" />
-          {actionLabel}
-        </Button>
-      </div>
+      {onAction && actionLabel && (
+        <div className="flex shrink-0 items-center gap-2">
+          <Button type="button" onClick={onAction}>
+            <Plus className="size-4" />
+            {actionLabel}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

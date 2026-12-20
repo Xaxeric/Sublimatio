@@ -10,7 +10,7 @@ const DRAFT_KEYS = ['content', 'device', 'name', 'totalTTL', 'type'];
 function expectValidDraft(draft: ReturnType<typeof normalizePayloadDraft>) {
   expect(typeof draft.name).toBe('string');
   expect(draft.name.length).toBeGreaterThanOrEqual(3);
-  expect(['file', 'link', 'text']).toContain(draft.type);
+  expect(['image', 'text']).toContain(draft.type);
   expect(typeof draft.content).toBe('string');
   expect(draft.content.length).toBeGreaterThan(0);
   expect(typeof draft.device).toBe('string');
@@ -21,24 +21,35 @@ function expectValidDraft(draft: ReturnType<typeof normalizePayloadDraft>) {
 }
 
 describe('normalizePayloadDraft', () => {
-  it('keeps a fully valid draft', () => {
+  it('keeps a fully valid text draft', () => {
     const draft = normalizePayloadDraft({
       name: 'Staging DB URL',
-      type: 'link',
-      content: 'temporary database',
-      url: 'https://example.com/room',
+      type: 'text',
+      content: 'https://example.com/room',
       device: 'Workstation',
       totalTTL: 300,
     });
 
     expect(draft).toEqual({
       name: 'Staging DB URL',
-      type: 'link',
-      content: 'temporary database',
-      url: 'https://example.com/room',
+      type: 'text',
+      content: 'https://example.com/room',
       device: 'Workstation',
       totalTTL: 300,
     });
+  });
+
+  it('keeps a fully valid image draft', () => {
+    const draft = normalizePayloadDraft({
+      name: 'Board Photo',
+      type: 'image',
+      content: 'data:image/png;base64,AAAA',
+      device: 'Desktop',
+      totalTTL: 60,
+    });
+
+    expect(draft.type).toBe('image');
+    expect(draft.content).toBe('data:image/png;base64,AAAA');
   });
 
   it('drops unknown keys from model output', () => {
@@ -63,7 +74,6 @@ describe('normalizePayloadDraft', () => {
       expectValidDraft(draft);
       expect(draft.type).toBe('text');
       expect(draft.totalTTL).toBe(DEFAULT_TTL_SECONDS);
-      expect(draft).not.toHaveProperty('url');
     }
   });
 
@@ -127,23 +137,13 @@ describe('normalizePayloadDraft', () => {
     expect(normalizePayloadDraft({ totalTTL: '180' }).totalTTL).toBe(180);
   });
 
-  it('turns a link without a usable url into text', () => {
-    const missing = normalizePayloadDraft({ type: 'link', name: 'Broken' });
-    expect(missing.type).toBe('text');
-    expect(missing.content.length).toBeGreaterThan(0);
-    expect(missing).not.toHaveProperty('url');
-
-    const invalid = normalizePayloadDraft({
-      type: 'link',
-      url: 'javascript:alert(1)',
-      content: 'keep this text',
-    });
-    expect(invalid.type).toBe('text');
-    expect(invalid.content).toBe('keep this text');
-    expect(invalid).not.toHaveProperty('url');
+  it('coerces file/photo/picture/upload/document to image', () => {
+    for (const type of ['image', 'photo', 'picture', 'upload', 'file', 'document']) {
+      expect(normalizePayloadDraft({ type }).type).toBe('image');
+    }
   });
 
-  it('keeps a valid http link and its url', () => {
+  it('folds a link or url into text content', () => {
     const draft = normalizePayloadDraft({
       name: 'Docs',
       type: 'url',
@@ -151,7 +151,30 @@ describe('normalizePayloadDraft', () => {
       totalTTL: 60,
     });
 
-    expect(draft.type).toBe('link');
-    expect(draft.url).toBe('http://localhost:5173/room');
+    expect(draft.type).toBe('text');
+    expect(draft.content).toBe('http://localhost:5173/room');
+    expect(draft).not.toHaveProperty('url');
+  });
+
+  it('keeps existing content and appends the url for links', () => {
+    const draft = normalizePayloadDraft({
+      type: 'link',
+      content: 'keep this text',
+      url: 'https://example.com',
+    });
+
+    expect(draft.type).toBe('text');
+    expect(draft.content).toBe('keep this text\nhttps://example.com');
+  });
+
+  it('drops an unsafe url but keeps the text content', () => {
+    const draft = normalizePayloadDraft({
+      type: 'link',
+      url: 'javascript:alert(1)',
+      content: 'keep this text',
+    });
+
+    expect(draft.type).toBe('text');
+    expect(draft.content).toBe('keep this text');
   });
 });

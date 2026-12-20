@@ -26,7 +26,6 @@ function toEntity(row: Prisma.PayloadGetPayload<object>): Payload {
     createdAt: row.createdAt,
   };
   if (row.content != null) payload.content = row.content;
-  if (row.url != null) payload.url = row.url;
   if (row.size != null) payload.size = row.size;
   if (row.mime != null) payload.mime = row.mime;
   return payload;
@@ -65,8 +64,8 @@ export class PayloadsService {
     }
 
     // Validasi konten spesifik tipe data
-    if (createPayloadDto.type === 'link' && !createPayloadDto.url?.trim()) {
-      throw new BadRequestException('Payload tipe "link" memerlukan field URL yang valid!');
+    if (createPayloadDto.type === 'image' && !createPayloadDto.content?.trim()) {
+      throw new BadRequestException('Payload tipe "image" memerlukan field content yang valid!');
     }
     if (createPayloadDto.type === 'text' && !createPayloadDto.content?.trim()) {
       throw new BadRequestException('Payload tipe "text" memerlukan field content yang valid!');
@@ -77,7 +76,6 @@ export class PayloadsService {
       name: createPayloadDto.name.trim(),
       type: createPayloadDto.type,
       content: createPayloadDto.content ?? null,
-      url: createPayloadDto.url ?? null,
       device: createPayloadDto.device?.trim() || 'Workstation (Local Host)',
       totalTTL: createPayloadDto.totalTTL,
       remainingTTL: createPayloadDto.remainingTTL ?? createPayloadDto.totalTTL,
@@ -88,11 +86,7 @@ export class PayloadsService {
           : '1.0 KB'),
       mime:
         createPayloadDto.mime ||
-        (createPayloadDto.type === 'link'
-          ? 'text/uri-list'
-          : createPayloadDto.type === 'text'
-            ? 'text/plain'
-            : 'application/octet-stream'),
+        (createPayloadDto.type === 'image' ? 'image/png' : 'text/plain'),
       hash: createPayloadDto.hash || this.generateHash(),
       isPinned: createPayloadDto.isPinned ?? false,
       createdAt: new Date().toISOString(),

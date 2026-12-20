@@ -1,4 +1,4 @@
-export type PayloadDraftType = 'file' | 'link' | 'text';
+export type PayloadDraftType = 'image' | 'text';
 
 /**
  * The only shape the AI endpoint is allowed to return. Every field is checked
@@ -8,7 +8,6 @@ export interface PayloadDraft {
   name: string;
   type: PayloadDraftType;
   content: string;
-  url?: string;
   device: string;
   totalTTL: number;
 }
@@ -41,20 +40,19 @@ function cleanString(value: unknown, maxLength: number): string {
   return value.trim().slice(0, maxLength);
 }
 
-/** Map free-form model labels onto the three payload types the app supports. */
+/** Map free-form model labels onto the two payload types the app supports. */
 function coerceType(value: unknown): PayloadDraftType {
   if (typeof value !== 'string') return 'text';
   const type = value.trim().toLowerCase();
-  if (type === 'file' || type === 'upload' || type === 'document') {
-    return 'file';
-  }
   if (
-    type === 'link' ||
-    type === 'url' ||
-    type === 'uri' ||
-    type === 'website'
+    type === 'image' ||
+    type === 'photo' ||
+    type === 'picture' ||
+    type === 'upload' ||
+    type === 'file' ||
+    type === 'document'
   ) {
-    return 'link';
+    return 'image';
   }
   return 'text';
 }
@@ -88,7 +86,8 @@ function cleanUrl(value: unknown): string {
  *
  * Returns a complete, valid draft for any input, including garbage and
  * prompt-injection output. Unknown keys are dropped. Non-object input is
- * rejected as a whole and replaced with a safe fallback draft.
+ * rejected as a whole and replaced with a safe fallback draft. A link or url
+ * label becomes a text payload carrying the URL in its content.
  */
 export function normalizePayloadDraft(raw: unknown): PayloadDraft {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -98,27 +97,22 @@ export function normalizePayloadDraft(raw: unknown): PayloadDraft {
   const input = raw as Record<string, unknown>;
 
   const name = cleanString(input.name, MAX_NAME_LENGTH) || FALLBACK_NAME;
-  let type = coerceType(input.type);
+  const type = coerceType(input.type);
   let content = cleanString(input.content, MAX_CONTENT_LENGTH);
-  let url = type === 'link' ? cleanUrl(input.url) : '';
+  const url = cleanUrl(input.url);
 
-  // A link without a usable http(s) URL is not a link: keep the text instead.
-  if (type === 'link' && !url) {
-    type = 'text';
-    url = '';
+  if (url) {
+    content = content ? `${content}\n${url}` : url;
   }
   if (!content) content = FALLBACK_CONTENT;
 
   const device = cleanString(input.device, MAX_DEVICE_LENGTH) || FALLBACK_DEVICE;
 
-  const draft: PayloadDraft = {
+  return {
     name,
     type,
     content,
     device,
     totalTTL: clampTtl(input.totalTTL),
   };
-  if (type === 'link') draft.url = url;
-
-  return draft;
 }

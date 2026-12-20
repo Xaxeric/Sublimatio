@@ -10,6 +10,12 @@ const SALT_ROUNDS = 12; // bcrypt cost >= 10
 
 type PublicUser = Pick<User, 'id' | 'email' | 'name'>;
 
+export interface LoginResult {
+  accessToken: string;
+  user: PublicUser;
+  scope: 'desktop' | 'mobile';
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -38,7 +44,7 @@ export class AuthService {
   }
 
   /** Verify credentials with bcrypt.compare, then issue a signed JWT. */
-  async login(dto: LoginDto): Promise<{ accessToken: string; user: PublicUser }> {
+  async login(dto: LoginDto): Promise<LoginResult> {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -46,12 +52,14 @@ export class AuthService {
       throw new UnauthorizedException('Email atau kata sandi salah');
     }
 
+    const scope = dto.clientType === 'mobile' ? 'mobile' : 'desktop';
     const accessToken = await this.jwtService.signAsync({
       sub: user.id,
       email: user.email,
       name: user.name,
+      scope,
     });
-    return { accessToken, user: this.toPublicUser(user) };
+    return { accessToken, user: this.toPublicUser(user), scope };
   }
 
   /** Never expose the password hash (or createdAt) in an auth response. */

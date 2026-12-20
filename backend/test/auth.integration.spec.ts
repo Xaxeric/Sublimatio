@@ -42,6 +42,18 @@ describe('Auth + JWT guard (e2e, mocked Prisma)', () => {
       delete: jest.fn(async () => ({})),
       count: jest.fn(async () => payloads.length),
     },
+    pairingSession: {
+      findUnique: jest.fn(async () => null),
+      create: jest.fn(async ({ data }: any) => data),
+      update: jest.fn(async ({ data }: any) => data),
+      updateMany: jest.fn(async () => ({ count: 0 })),
+    },
+    connectedDevice: {
+      findFirst: jest.fn(async () => null),
+      findMany: jest.fn(async () => []),
+      create: jest.fn(async ({ data }: any) => data),
+      update: jest.fn(async ({ data }: any) => data),
+    },
   };
 
   beforeAll(async () => {
@@ -92,17 +104,24 @@ describe('Auth + JWT guard (e2e, mocked Prisma)', () => {
   });
 
   async function registerAndLogin(): Promise<string> {
+    return loginAs();
+  }
+
+  async function loginAs(clientType?: 'desktop' | 'mobile'): Promise<string> {
     await request(app.getHttpServer())
       .post('/auth/register')
       .send({
         email: 'student@example.com',
         name: 'Student',
         password: 'password123',
-      })
-      .expect(201);
+      });
     const response = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ email: 'student@example.com', password: 'password123' })
+      .send({
+        email: 'student@example.com',
+        password: 'password123',
+        ...(clientType ? { clientType } : {}),
+      })
       .expect(200);
     return response.body.accessToken;
   }
@@ -166,5 +185,55 @@ describe('Auth + JWT guard (e2e, mocked Prisma)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
       .expect({ count: 0 });
+  });
+
+  it('desktop and mobile scopes are enforced server-side', async () => {
+    const desktop = await loginAs('desktop');
+    const mobile = await loginAs('mobile');
+
+    await request(app.getHttpServer())
+      .get('/payloads')
+      .set('Authorization', `Bearer ${desktop}`)
+      .expect(200);
+    await request(app.getHttpServer())
+      .get('/payloads')
+      .set('Authorization', `Bearer ${mobile}`)
+      .expect(403);
+    await request(app.getHttpServer())
+      .get('/payloads/stats/count')
+      .set('Authorization', `Bearer ${mobile}`)
+      .expect(403);
+    await request(app.getHttpServer())
+      .get('/payloads/sub-1')
+      .set('Authorization', `Bearer ${mobile}`)
+      .expect(403);
+    await request(app.getHttpServer())
+      .post('/payloads')
+      .set('Authorization', `Bearer ${desktop}`)
+      .send({ name: 'Desktop Send', type: 'text', content: 'x', totalTTL: 30 })
+      .expect(403);
+    await request(app.getHttpServer())
+      .post('/payloads')
+      .set('Authorization', `Bearer ${mobile}`)
+      .send({ name: 'Mobile Send', type: 'text', content: 'x', totalTTL: 30 })
+      .expect(201);
+    await request(app.getHttpServer())
+      .patch('/payloads/sub-1')
+      .set('Authorization', `Bearer ${desktop}`)
+      .send({ name: 'Nope' })
+      .expect(403);
+    await request(app.getHttpServer())
+      .delete('/payloads/sub-1')
+      .set('Authorization', `Bearer ${mobile}`)
+      .expect(403);
+    await request(app.getHttpServer())
+      .post('/ai/payload-draft')
+      .set('Authorization', `Bearer ${mobile}`)
+      .send({ text: 'some text' })
+      .expect(403);
+    await request(app.getHttpServer())
+      .post('/pairing/sessions')
+      .set('Authorization', `Bearer ${mobile}`)
+      .expect(403);
   });
 });

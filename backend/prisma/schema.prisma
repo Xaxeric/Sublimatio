@@ -10,8 +10,7 @@ datasource db {
 
 /// Payload classification mirrors the app's PayloadType union.
 enum PayloadType {
-  file
-  link
+  image
   text
 }
 
@@ -22,7 +21,6 @@ model Payload {
   name         String
   type         PayloadType
   content      String?
-  url          String?
   device       String
   totalTTL     Int
   remainingTTL Int
@@ -42,4 +40,32 @@ model User {
   name      String
   password  String
   createdAt DateTime @default(now())
+}
+
+/// Short-lived pairing code the dashboard shows to a phone.
+model PairingSession {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  expiresAt   DateTime
+  connectedAt DateTime?
+  deviceName  String?
+  deviceIp    String?
+  userAgent   String?
+  createdAt   DateTime  @default(now())
+
+  @@map("PairingSession")
+}
+
+/// A phone that paired over Socket.IO. One row per pairing session.
+model ConnectedDevice {
+  id           String   @id @default(cuid())
+  sessionCode  String
+  name         String
+  ip           String
+  userAgent    String
+  payloadCount Int      @default(0)
+  connectedAt  DateTime @default(now())
+  lastSeenAt   DateTime @updatedAt
+
+  @@map("ConnectedDevice")
 }

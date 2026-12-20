@@ -22,11 +22,9 @@ export const LOAD_MORE_STEP = 10;
 export default function PayloadList({
   payloads,
   entityName,
-  onSublimate,
   onCopy,
   onDownload,
   onInspect,
-  onEdit,
 }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -45,11 +43,9 @@ export default function PayloadList({
             <PayloadCard
               key={payload.id}
               payload={payload}
-              onSublimate={onSublimate}
               onCopy={onCopy}
               onDownload={onDownload}
               onInspect={onInspect}
-              onEdit={onEdit}
             />
           ))}
         </div>

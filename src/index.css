@@ -115,13 +115,6 @@
   @supports (-webkit-text-security: disc) {
     .password-masked {
       -webkit-text-security: disc;
-      letter-spacing: 0.35em;
-    }
-  }
-
-  @supports not (-webkit-text-security: disc) {
-    .password-masked {
-      letter-spacing: 0.15em;
     }
   }
 

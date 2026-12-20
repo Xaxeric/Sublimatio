@@ -7,5 +7,6 @@ import { PayloadsController } from './payloads.controller';
   imports: [PrismaModule],
   controllers: [PayloadsController],
   providers: [PayloadsService],
+  exports: [PayloadsService],
 })
 export class PayloadsModule {}

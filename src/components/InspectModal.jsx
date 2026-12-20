@@ -8,7 +8,6 @@ import { formatTTL } from "../utils/payload.js";
 
 /**
  * Detail modal for a single Payload entity.
- * The SHA-256 fingerprint is only exposed for file payloads.
  *
  * @param {object} payload Payload being inspected.
  * @param {Function} onClose
@@ -17,26 +16,13 @@ import { formatTTL } from "../utils/payload.js";
 export default function InspectModal({ payload, onClose, onCopy }) {
   const [copied, setCopied] = useState(false);
 
-  const content =
-    payload.type === "link"
-      ? "TARGET URL:\n" + payload.url
-      : payload.type === "text"
-        ? payload.content || "(empty)"
-        : "FILE METADATA:\nName: " +
-          payload.name +
-          "\nSize: " +
-          (payload.size || "Unknown") +
-          "\nMIME: " +
-          (payload.mime || "application/octet-stream") +
-          "\n\nCONTENT PREVIEW:\n" +
-          (payload.content || "[Binary buffer stream]");
+  const isImage = payload.type === "image";
+  const content = isImage
+    ? payload.content || "(no image data)"
+    : payload.content || "(empty)";
 
   const handleCopy = () => {
-    onCopy(
-      content,
-      "Payload Copied",
-      "Cryptographic payload copied to clipboard",
-    );
+    onCopy(content, "Payload Copied", "Payload copied to clipboard");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -79,13 +65,13 @@ export default function InspectModal({ payload, onClose, onCopy }) {
         </div>
       </div>
 
-      {payload.type === "file" && payload.hash && (
+      {isImage && payload.mime && (
         <div>
           <span className="mb-1 block text-xs font-medium text-muted-foreground">
-            SHA-256 Fingerprint
+            MIME Type
           </span>
-          <p className="break-all rounded-md border border-border bg-muted p-2.5 text-xs text-foreground">
-            {payload.hash}
+          <p className="rounded-md border border-border bg-muted p-2.5 text-xs text-foreground">
+            {payload.mime}
           </p>
         </div>
       )}
@@ -107,18 +93,22 @@ export default function InspectModal({ payload, onClose, onCopy }) {
             {copied ? "Copied!" : "Copy"}
           </Button>
         </div>
-        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap break-all rounded-md border border-border bg-muted p-3 text-xs text-foreground sm:text-sm">
-          {content}
-        </pre>
+        {isImage && payload.content?.startsWith("data:image") ? (
+          <img
+            src={payload.content}
+            alt={payload.name}
+            className="max-h-56 rounded-md border border-border object-contain"
+          />
+        ) : (
+          <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap break-all rounded-md border border-border bg-muted p-3 text-xs text-foreground sm:text-sm">
+            {content}
+          </pre>
+        )}
       </div>
 
       <Separator />
       <div className="flex items-center justify-end">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={onClose}
-        >
+        <Button type="button" variant="secondary" onClick={onClose}>
           Close
         </Button>
       </div>

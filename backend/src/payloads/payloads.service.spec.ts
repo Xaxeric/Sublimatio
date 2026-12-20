@@ -141,11 +141,11 @@ describe('PayloadsService', () => {
     expect(prisma.payload.create).not.toHaveBeenCalled();
   });
 
-  it('create() throws BadRequestException when link has no URL', async () => {
+  it('create() throws BadRequestException when image has no content', async () => {
     await expect(
       service.create({
-        name: 'Bad Link',
-        type: 'link',
+        name: 'Bad Image',
+        type: 'image',
         totalTTL: 60,
       } as any),
     ).rejects.toBeInstanceOf(BadRequestException);
@@ -162,14 +162,20 @@ describe('PayloadsService', () => {
   });
 
   it('create() derives size and mime defaults deterministically', async () => {
-    const result = await service.create({
-      name: 'Default Derivation',
-      type: 'link',
-      url: 'https://example.com',
+    const image = await service.create({
+      name: 'Default Image',
+      type: 'image',
+      content: 'data:image/png;base64,AAAA',
       totalTTL: 30,
     } as any);
-    expect(result.mime).toBe('text/uri-list');
-    expect(result.size).toBe('1.0 KB');
+    expect(image.mime).toBe('image/png');
+    const text = await service.create({
+      name: 'Default Text',
+      type: 'text',
+      content: 'hello',
+      totalTTL: 30,
+    } as any);
+    expect(text.mime).toBe('text/plain');
   });
 
   // --- READ ---------------------------------------------------------------
@@ -239,8 +245,8 @@ describe('PayloadsService', () => {
 
   // --- BONUS QUERIES -------------------------------------------------------
   it('countByType() returns total and filtered counts', async () => {
-    store.push({ ...seed, id: 'sub-2', name: 'Second', type: 'file' } as any);
+    store.push({ ...seed, id: 'sub-2', name: 'Second', type: 'image' } as any);
     await expect(service.countByType()).resolves.toEqual({ count: 2 });
-    await expect(service.countByType('file')).resolves.toEqual({ count: 1 });
+    await expect(service.countByType('image')).resolves.toEqual({ count: 1 });
   });
 });

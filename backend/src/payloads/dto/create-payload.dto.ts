@@ -18,18 +18,14 @@ export class CreatePayloadDto {
 
   @IsString({ message: 'Tipe payload harus berupa string' })
   @IsNotEmpty({ message: 'Tipe payload tidak boleh kosong' })
-  @IsIn(['file', 'link', 'text'], {
-    message: 'Tipe payload harus bernilai salah satu dari: file, link, atau text',
+  @IsIn(['image', 'text'], {
+    message: 'Tipe payload harus bernilai salah satu dari: image atau text',
   })
   type: PayloadType;
 
   @IsOptional()
   @IsString({ message: 'Konten payload harus berupa teks' })
   content?: string;
-
-  @IsOptional()
-  @IsString({ message: 'URL payload harus berupa string yang valid' })
-  url?: string;
 
   @IsOptional()
   @IsString({ message: 'Identitas device harus berupa string' })

@@ -4,7 +4,8 @@ export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB ceiling for upload
 export const ALLOWED_MIME_TYPES = [
   "image/png",
   "image/jpeg",
-  "application/pdf",
+  "image/webp",
+  "image/gif",
 ];
 
 export const CIRCLE_RADIUS = 15;
@@ -100,10 +101,12 @@ export function countByType(payloadList) {
   return payloadList.reduce(
     (acc, payload) => {
       acc.total += 1;
-      acc[payload.type] = (acc[payload.type] || 0) + 1;
+      if (payload.type === "image" || payload.type === "text") {
+        acc[payload.type] += 1;
+      }
       if (payload.remainingTTL <= 60) acc.expiring += 1;
       return acc;
     },
-    { total: 0, file: 0, link: 0, text: 0, expiring: 0 },
+    { total: 0, image: 0, text: 0, expiring: 0 },
   );
 }

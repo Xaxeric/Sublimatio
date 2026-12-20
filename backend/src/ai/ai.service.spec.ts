@@ -58,9 +58,8 @@ describe('AiService', () => {
 
     expect(draft).toEqual({
       name: 'Staging URL',
-      type: 'link',
-      content: 'Temporary room',
-      url: 'https://example.com/room',
+      type: 'text',
+      content: 'Temporary room\nhttps://example.com/room',
       device: 'Desktop',
       totalTTL: 300,
     });

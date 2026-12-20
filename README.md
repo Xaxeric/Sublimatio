@@ -1,16 +1,17 @@
 # Sublimatio
 
-Ephemeral payload buffer for moving files, links, and text snippets between
-devices. Every payload carries a live TTL countdown and is permanently removed
-from the buffer when it expires. The frontend is React + Vite, the backend is
-NestJS with Prisma/PostgreSQL.
+Ephemeral payload buffer for moving images and text between a desktop and a
+paired phone on the same local network. Every payload carries a live TTL
+countdown and is permanently removed from the buffer when it expires. The
+frontend is React + Vite, the backend is NestJS with Prisma/PostgreSQL and a
+Socket.IO pairing gateway.
 
 ## Requirements
 
 - Bun 1.4+
 - Node 22+ (backend tests on Jest)
-- PostgreSQL for the backend API (the dashboard falls back to local seed data
-  when the API is unreachable)
+- PostgreSQL for the backend API (the dashboard requires the API; there is no
+  local mock payload data)
 
 ## Run
 
@@ -28,6 +29,22 @@ bun run preview
 bun run build:backend
 ```
 
+## Phone pairing (LAN)
+
+1. Open `http://localhost:5173/connect` on the desktop and scan the QR code
+   with a phone on the same Wi-Fi network (or open the shown LAN URL).
+2. The phone exchanges the 6 character pairing code for a 2 hour mobile token
+   and joins the Socket.IO gateway at `http://<lanIp>:3000`.
+3. The phone can send image and text payloads; the desktop dashboard receives
+   them live and is read-only. Paired devices appear on `/devices`.
+
+If the LAN URL does not open on the phone, check that both devices share the
+same subnet and that the host firewall allows ports 5173 and 3000.
+
+Scopes are enforced server-side: desktop tokens can read payloads and manage
+pairing; mobile tokens can only send payloads. PATCH and DELETE on payloads are
+forbidden for both.
+
 ## Tests
 
 ```bash
@@ -38,8 +55,9 @@ cd backend && bun run test       # Jest backend (mocked, no DB required)
 ## Structure
 
 - `src/utils/payload.js` - pure payload helpers (filter, sort, TTL formatting, ticking)
-- `src/components/` - dashboard, list, toolbar, forms, modals
-- `backend/` - NestJS auth, payload CRUD, AI draft endpoint
+- `src/components/` - dashboard, list, toolbar, devices, client, connect, modals
+- `src/api/` - REST client and Socket.IO helper
+- `backend/` - NestJS auth with scopes, pairing gateway, payload CRUD, AI draft endpoint
 - `docs/screenshots/` - captured UI and API evidence screenshots
 - `docs/AI_DESIGN.md`, `docs/AI_REPORT.md` - AI draft endpoint design and security report
 

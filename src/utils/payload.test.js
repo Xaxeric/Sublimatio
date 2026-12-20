@@ -12,8 +12,8 @@ import {
 
 const payload = (overrides = {}) => ({
   id: "p-1",
-  type: "file",
-  name: "report.pdf",
+  type: "image",
+  name: "photo.png",
   remainingTTL: 30,
   totalTTL: 300,
   isPinned: false,
@@ -32,7 +32,7 @@ describe("tickPayloads", () => {
 
     expect(result).toEqual({ ...input, remainingTTL: 29 });
     expect(result.id).toBe("a");
-    expect(result.name).toBe("report.pdf");
+    expect(result.name).toBe("photo.png");
   });
 
   it("handles a mix of expired and surviving payloads", () => {
@@ -119,7 +119,7 @@ describe("getUrgencyLevel", () => {
 
 describe("filterPayloads", () => {
   const list = [
-    payload({ id: "a", type: "file", name: "Token.pem" }),
+    payload({ id: "a", type: "image", name: "Token.pem" }),
     payload({ id: "b", type: "text", name: "Note", content: "hello world" }),
   ];
 
@@ -131,7 +131,7 @@ describe("filterPayloads", () => {
   });
 
   it("filters by type and by case-insensitive content match", () => {
-    expect(filterPayloads(list, "file", "").map((p) => p.id)).toEqual(["a"]);
+    expect(filterPayloads(list, "image", "").map((p) => p.id)).toEqual(["a"]);
     expect(filterPayloads(list, "all", "WORLD").map((p) => p.id)).toEqual([
       "b",
     ]);
@@ -170,15 +170,15 @@ describe("sortPayloads", () => {
 describe("filterPayloads contract", () => {
   const list = [
     payload({
-      id: "file",
-      type: "file",
-      name: "Release-Notes.PDF",
+      id: "image",
+      type: "image",
+      name: "Release-Notes.PNG",
       content: null,
       url: null,
     }),
     payload({
-      id: "link",
-      type: "link",
+      id: "url",
+      type: "video",
       name: "Docs",
       content: null,
       url: "https://example.com/runbook",
@@ -204,9 +204,9 @@ describe("filterPayloads contract", () => {
     const urlResult = filterPayloads(byUrl, "all", "RUNBOOK");
 
     // Assert
-    expect(nameResult.map((p) => p.id)).toEqual(["file"]);
+    expect(nameResult.map((p) => p.id)).toEqual(["image"]);
     expect(contentResult.map((p) => p.id)).toEqual(["text"]);
-    expect(urlResult.map((p) => p.id)).toEqual(["link"]);
+    expect(urlResult.map((p) => p.id)).toEqual(["url"]);
   });
 
   it("edge: empty query keeps all types while a type filter narrows them", () => {
@@ -215,11 +215,11 @@ describe("filterPayloads contract", () => {
 
     // Act
     const all = filterPayloads(input, "all", "");
-    const links = filterPayloads(input, "link", "");
+    const texts = filterPayloads(input, "text", "");
 
     // Assert
-    expect(all.map((p) => p.id)).toEqual(["file", "link", "text"]);
-    expect(links.map((p) => p.id)).toEqual(["link"]);
+    expect(all.map((p) => p.id)).toEqual(["image", "url", "text"]);
+    expect(texts.map((p) => p.id)).toEqual(["text"]);
   });
 
   it("edge: unknown filter type returns empty and null text fields do not throw", () => {
@@ -227,8 +227,8 @@ describe("filterPayloads contract", () => {
     const input = list;
 
     // Act
-    const unknownType = filterPayloads(input, "video", "");
-    const missingFields = filterPayloads(input, "file", "anything");
+    const unknownType = filterPayloads(input, "audio", "");
+    const missingFields = filterPayloads(input, "image", "anything");
 
     // Assert
     expect(unknownType).toEqual([]);

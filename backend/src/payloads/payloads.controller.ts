@@ -12,23 +12,26 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ScopeGuard } from '../auth/guards/scope.guard';
+import { Scope } from '../auth/decorators/scope.decorator';
 import { CreatePayloadDto } from './dto/create-payload.dto';
 import { UpdatePayloadDto } from './dto/update-payload.dto';
 import { PayloadsService } from './payloads.service';
 
 /**
  * PayloadsController mengelola endpoint RESTful API untuk resource Payload.
- * Seluruh operasi memanggil PayloadsService via Dependency Injection.
+ * Desktop may read, mobile may send; no scope may modify or delete.
  */
 @Controller('payloads')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ScopeGuard)
 export class PayloadsController {
   constructor(private readonly payloadsService: PayloadsService) {}
 
   /**
    * HTTP POST /payloads
-   * Menambahkan payload baru ke buffer memori volatile.
+   * Mobile-only: transmit a new payload into the buffer.
    */
+  @Scope('mobile')
   @Post()
   @HttpCode(HttpStatus.CREATED)
   create(@Body() createPayloadDto: CreatePayloadDto) {
@@ -37,8 +40,9 @@ export class PayloadsController {
 
   /**
    * HTTP GET /payloads
-   * Mengambil seluruh payload yang sedang tersimpan di buffer RAM.
+   * Desktop-only: read every payload held in the buffer.
    */
+  @Scope('desktop')
   @Get()
   findAll() {
     return this.payloadsService.findAll();
@@ -46,8 +50,9 @@ export class PayloadsController {
 
   /**
    * HTTP GET /payloads/:id
-   * Mengambil detail satu payload berdasarkan ID uniknya.
+   * Desktop-only detail lookup.
    */
+  @Scope('desktop')
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.payloadsService.findOne(id);
@@ -55,8 +60,9 @@ export class PayloadsController {
 
   /**
    * HTTP PATCH /payloads/:id
-   * Memperbarui sebagian data payload berdasarkan ID.
+   * Forbidden for every scope: payloads are immutable once sent.
    */
+  @Scope('none')
   @Patch(':id')
   update(
     @Param('id') id: string,
@@ -67,20 +73,22 @@ export class PayloadsController {
 
   /**
    * HTTP DELETE /payloads/:id
-   * Menghapus (sublimasi) payload dari buffer memori.
+   * Forbidden for every scope: payloads expire only by TTL.
    */
+  @Scope('none')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.payloadsService.remove(id);
   }
 
   /**
-   * HTTP GET /payloads/stats/count?type=file
-   * Bonus advanced query: count payloads, optionally filtered by type.
+   * HTTP GET /payloads/stats/count?type=image
+   * Desktop-only: count payloads, optionally filtered by type.
    * Two-segment path avoids collision with the ':id' route above.
    */
+  @Scope('desktop')
   @Get('stats/count')
-  count(@Query('type') type?: 'file' | 'link' | 'text') {
+  count(@Query('type') type?: 'image' | 'text') {
     return this.payloadsService.countByType(type);
   }
 }

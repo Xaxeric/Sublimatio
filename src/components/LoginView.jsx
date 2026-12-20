@@ -21,12 +21,11 @@ function isMobileUA() {
 
 /**
  * Login / registration view backed by the NestJS auth endpoints.
- * - Desktop user-agent: shows the login form normally.
- * - Mobile user-agent + mobile screen size: shows the unauthorized access
- *   warning and goes straight to Client Send after authenticating.
- * - Wrong credentials / validation failures are reported from the API.
+ * - Desktop user-agent: signs in with clientType desktop -> /dashboard.
+ * - Mobile user-agent + mobile screen size: signs in with clientType mobile
+ *   -> /client, or pairs with a code from the dashboard.
  */
-export default function LoginView({ token, login, register }) {
+export default function LoginView({ token, scope, login, register }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
@@ -56,9 +55,10 @@ export default function LoginView({ token, login, register }) {
   // Already authenticated (e.g. after a reload): resume the right view.
   useEffect(() => {
     if (token) {
-      navigate(isMobile ? "/client" : "/dashboard", { replace: true });
+      const target = scope === "mobile" ? "/client" : "/dashboard";
+      navigate(target, { replace: true });
     }
-  }, [token, isMobile, navigate]);
+  }, [token, scope, navigate]);
 
   const switchMode = () => {
     setMode((prev) => (prev === "login" ? "register" : "login"));
@@ -75,6 +75,7 @@ export default function LoginView({ token, login, register }) {
       return;
     }
 
+    const clientType = isMobile ? "mobile" : "desktop";
     setSubmitting(true);
     try {
       if (mode === "register") {
@@ -85,13 +86,27 @@ export default function LoginView({ token, login, register }) {
           email: email.trim(),
           password,
         });
-        register(await loginApi({ email: email.trim(), password }));
+        register(
+          await loginApi({
+            email: email.trim(),
+            password,
+            clientType,
+          }),
+        );
       } else {
-        login(await loginApi({ email: email.trim(), password }));
+        login(
+          await loginApi({
+            email: email.trim(),
+            password,
+            clientType,
+          }),
+        );
       }
 
       setPassword("");
-      navigate(isMobile ? "/client" : "/dashboard", { replace: true });
+      navigate(clientType === "mobile" ? "/client" : "/dashboard", {
+        replace: true,
+      });
     } catch (err) {
       setError(
         err.message ||

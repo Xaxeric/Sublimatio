@@ -1,4 +1,4 @@
-export type PayloadType = 'file' | 'link' | 'text';
+export type PayloadType = 'image' | 'text';
 
 export class Payload {
   /**
@@ -12,19 +12,14 @@ export class Payload {
   name: string;
 
   /**
-   * Ephemeral payload classification: 'file', 'link', or 'text'
+   * Ephemeral payload classification: 'image' or 'text'
    */
   type: PayloadType;
 
   /**
-   * Text snippet content or simulated file buffer representation
+   * Text snippet content or image data URL / representation
    */
   content?: string;
-
-  /**
-   * Destination URL if type is 'link'
-   */
-  url?: string;
 
   /**
    * Originating peer device (e.g. 'Desktop (Workstation)', 'Mobile (Pixel 8)')

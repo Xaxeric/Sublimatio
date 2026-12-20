@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AiModule } from './ai/ai.module';
 import { AuthModule } from './auth/auth.module';
+import { PairingModule } from './pairing/pairing.module';
 import { PayloadsModule } from './payloads/payloads.module';
 
 @Module({
@@ -15,6 +16,7 @@ import { PayloadsModule } from './payloads/payloads.module';
     AuthModule,
     AiModule,
     PayloadsModule,
+    PairingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
