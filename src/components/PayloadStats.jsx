@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { countByType } from "../utils/payload.js";
 
@@ -23,17 +22,14 @@ export default function PayloadStats({ payloads }) {
       {STAT_ITEMS.map((item) => (
         <Card
           key={item.key}
-          className="gap-0 rounded-lg px-3.5 py-3.5 text-center"
+          className="gap-1 px-4 py-3"
         >
-          <Badge
-            variant="ghost"
-            className="block rounded-none px-0 text-[10px] uppercase tracking-wider text-muted-foreground"
-          >
+          <span className="block text-xs font-medium text-muted-foreground">
             {item.label}
-          </Badge>
+          </span>
           <span
             className={
-              "mt-1 block text-2xl font-bold " + item.accent
+              "block text-2xl font-semibold tabular-nums tracking-tight " + item.accent
             }
           >
             {counts[item.key]}

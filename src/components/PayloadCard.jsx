@@ -130,7 +130,7 @@ export default function PayloadCard({
 
     return (
       <>
-        <span className="inline-block max-w-md truncate rounded border border-border bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground">
+        <span className="inline-block max-w-md truncate rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground">
           {payload.content}
         </span>
         <span className="text-muted-foreground/60">|</span>
@@ -149,11 +149,11 @@ export default function PayloadCard({
           variant="outline"
           size="xs"
           onClick={(event) => handleAction(event, () => onDownload(payload))}
-          className="gap-1 px-2.5 text-xs tracking-wider"
+          className="gap-1"
           title="Fetch ephemeral payload"
         >
           <svg
-            className="h-3.5 w-3.5"
+            className="size-3.5"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -185,11 +185,11 @@ export default function PayloadCard({
               ),
             )
           }
-          className="gap-1 px-2.5 text-xs tracking-wider"
+          className="gap-1"
           title="Copy URL to clipboard"
         >
           <svg
-            className="h-3.5 w-3.5"
+            className="size-3.5"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -220,11 +220,11 @@ export default function PayloadCard({
             ),
           )
         }
-        className="gap-1 px-2.5 text-xs tracking-wider"
+        className="gap-1"
         title="Copy text to clipboard"
       >
         <svg
-          className="h-3.5 w-3.5"
+          className="size-3.5"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -245,19 +245,19 @@ export default function PayloadCard({
     <Card
       onClick={() => onInspect(payload.id)}
       className={
-        "group relative flex cursor-pointer flex-col justify-between gap-4 overflow-hidden rounded-xl p-4 py-4 transition-colors sm:p-5 md:flex-row md:items-center " +
+        "group relative flex cursor-pointer flex-col justify-between gap-4 overflow-hidden p-4 transition-colors md:flex-row md:items-center " +
         (leaving ? "pointer-events-none" : "hover:bg-accent")
       }
     >
-      <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+      <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
         <div
           className={
-            "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border " +
+            "flex size-9 flex-shrink-0 items-center justify-center rounded-lg border " +
             styles.iconBg
           }
         >
           <svg
-            className="h-5 w-5"
+            className="size-4"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -268,21 +268,21 @@ export default function PayloadCard({
 
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <h3 className="truncate text-sm font-bold tracking-wide text-foreground sm:text-base">
+            <h3 className="truncate text-sm font-semibold text-foreground">
               {payload.name}
             </h3>
             <Badge
               variant="outline"
               className={
-                "px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider " +
+                "px-2 py-0.5 text-xs font-medium " +
                 styles.badge
               }
             >
               {styles.label}
             </Badge>
-            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <svg
-                className="h-3 w-3 text-muted-foreground"
+                className="size-3"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -303,7 +303,7 @@ export default function PayloadCard({
         </div>
       </div>
 
-      <div className="flex flex-shrink-0 items-center justify-between gap-5 border-t border-border/60 pt-2 md:justify-end md:border-t-0 md:pt-0">
+      <div className="flex flex-shrink-0 items-center justify-between gap-4 border-t border-border/60 pt-2 md:justify-end md:border-t-0 md:pt-0">
         <div className="flex items-center gap-3">
           <TtlRing
             remainingTTL={payload.remainingTTL}
@@ -312,7 +312,7 @@ export default function PayloadCard({
           <div className="text-left">
             <div
               className={
-                "text-[10px] font-bold uppercase tracking-wider " +
+                "text-xs font-medium " +
                 urgencyColor
               }
             >
@@ -335,7 +335,7 @@ export default function PayloadCard({
               title="Edit / Update payload (PATCH)"
             >
               <svg
-                className="h-3.5 w-3.5"
+                className="size-3.5"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -357,7 +357,7 @@ export default function PayloadCard({
             title="Inspect payload details"
           >
             <svg
-              className="h-3.5 w-3.5"
+              className="size-3.5"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -381,11 +381,11 @@ export default function PayloadCard({
             variant="ghost"
             size="xs"
             onClick={handleVanish}
-            className="gap-1.5 border border-destructive/40 px-2.5 text-xs uppercase tracking-wider text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="gap-1.5 border border-destructive/40 px-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
             title="Sublimate immediately (Delete from RAM)"
           >
             <svg
-              className="h-3.5 w-3.5"
+              className="size-3.5"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"

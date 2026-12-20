@@ -30,14 +30,14 @@ export default function Modal({
     >
       <DialogContent
         className={cn(
-          "p-6 shadow-2xl",
+          "p-6",
           maxWidth,
           className,
         )}
       >
         <DialogHeader className="border-b border-border pb-3 text-left">
           {title && (
-            <DialogTitle className="flex items-center gap-2 font-bold uppercase tracking-wider text-foreground">
+            <DialogTitle className="flex items-center gap-2 font-semibold text-foreground">
               {title}
             </DialogTitle>
           )}

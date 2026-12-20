@@ -114,13 +114,13 @@ export default function LoginView({ token, login, register }) {
   const isRegister = mode === "register";
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center p-5">
-      <Card className="relative z-10 flex w-full max-w-[432px] gap-5 p-8 py-8 shadow-2xl">
-        <header className="flex w-full flex-col gap-2">
-          <h1 className="text-2xl font-bold tracking-wide text-foreground">
+    <div className="relative flex min-h-screen items-center justify-center p-4">
+      <Card className="relative z-10 flex w-full max-w-md gap-4 p-6">
+        <header className="flex w-full flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {isRegister ? "Create Account" : "Authentication"}
           </h1>
-          <h2 className="text-sm font-semibold tracking-wider text-muted-foreground">
+          <h2 className="text-sm text-muted-foreground">
             Sublimatio - Sync. Sublimate. Vanish.
           </h2>
         </header>
@@ -128,12 +128,12 @@ export default function LoginView({ token, login, register }) {
         {/* Unauthorized Access: only on mobile (mobile UA + mobile screen size) */}
         {isMobile && (
           <Alert variant="destructive" className="text-xs">
-            <AlertTriangle className="h-5 w-5 flex-shrink-0" />
+            <AlertTriangle className="size-4 shrink-0" />
             <AlertDescription>
-              <p className="text-xs font-bold uppercase tracking-wider">
+              <p className="text-xs font-medium text-destructive">
                 Unauthorized Access
               </p>
-              <p className="mt-1 text-[13px] leading-snug text-muted-foreground">
+              <p className="mt-1 text-xs leading-snug text-muted-foreground">
                 Mobile client device is not authorized. Please authenticate to
                 authorize this client node and access Client Send.
               </p>
@@ -148,8 +148,8 @@ export default function LoginView({ token, login, register }) {
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit} className="flex w-full flex-col gap-2">
-          <p className="text-sm font-medium text-muted-foreground">
+        <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
             {isRegister
               ? "Register a new account to enter the buffer."
               : "Sign in with your registered account."}
@@ -159,7 +159,7 @@ export default function LoginView({ token, login, register }) {
             <div>
               <Label
                 htmlFor="name_id"
-                className="text-xs font-semibold uppercase text-muted-foreground"
+                className="mb-1 block text-xs font-medium text-muted-foreground"
               >
                 Name
               </Label>
@@ -170,7 +170,6 @@ export default function LoginView({ token, login, register }) {
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Input your name"
                 autoComplete="name"
-                className="my-2 p-2 text-[13px] text-foreground"
               />
             </div>
           )}
@@ -178,7 +177,7 @@ export default function LoginView({ token, login, register }) {
           <div>
             <Label
               htmlFor="email_id"
-              className="text-xs font-semibold uppercase text-muted-foreground"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
             >
               Email
             </Label>
@@ -189,14 +188,13 @@ export default function LoginView({ token, login, register }) {
               onChange={(event) => setEmail(event.target.value)}
               placeholder="Input your email"
               autoComplete="email"
-              className="my-2 p-2 text-[13px] text-foreground"
             />
           </div>
 
           <div>
             <Label
               htmlFor="password_id"
-              className="text-xs font-semibold uppercase text-muted-foreground"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
             >
               Password
             </Label>
@@ -207,7 +205,7 @@ export default function LoginView({ token, login, register }) {
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Input your password here"
               autoComplete={isRegister ? "new-password" : "current-password"}
-              className="password-masked my-2 p-2 text-[13px] text-foreground"
+              className="password-masked"
             />
           </div>
 
@@ -216,14 +214,14 @@ export default function LoginView({ token, login, register }) {
               type="button"
               variant="outline"
               onClick={handleCancel}
-              className="min-w-[90px] text-[11px] font-semibold uppercase"
+              className="min-w-24"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={submitting}
-              className="min-w-[90px] text-[11px] font-semibold uppercase disabled:opacity-60"
+              className="min-w-24"
             >
               {submitting
                 ? isRegister
@@ -239,7 +237,7 @@ export default function LoginView({ token, login, register }) {
             type="button"
             variant="ghost"
             onClick={switchMode}
-            className="justify-start px-0 text-[11px] uppercase text-muted-foreground hover:text-foreground"
+            className="justify-start px-0 text-xs text-muted-foreground hover:text-foreground"
           >
             {isRegister
               ? "Already registered? Login"

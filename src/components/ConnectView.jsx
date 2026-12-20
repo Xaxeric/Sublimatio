@@ -58,12 +58,12 @@ export default function ConnectView() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center p-4 sm:p-6">
-      <Card className="relative z-10 flex w-full max-w-[500px] flex-col items-center gap-5 p-6 py-6 shadow-2xl sm:p-8">
+      <Card className="relative z-10 flex w-full max-w-md flex-col items-center gap-4 p-6 items-center">
         <header className="space-y-1 text-center">
-          <h2 className="text-base font-bold tracking-wide text-foreground sm:text-lg">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
             Try to scan this QR image with your phone
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Establish zero-knowledge peer sync with mobile client node
           </p>
         </header>
@@ -71,32 +71,32 @@ export default function ConnectView() {
         {/* Generated pairing QR code */}
         <div className="rounded-lg border border-border bg-background p-3">
           {qrError ? (
-            <div className="flex h-[240px] w-[240px] items-center justify-center px-4 text-center text-[11px] leading-snug text-destructive sm:h-[260px] sm:w-[260px]">
+            <div className="flex size-60 items-center justify-center px-4 text-center text-xs leading-snug text-destructive">
               QR gagal dibuat. Gunakan Connect URL manual di bawah.
             </div>
           ) : qrDataUrl ? (
             <img
               src={qrDataUrl}
               alt="QR Link for connecting between device"
-              className="h-[240px] w-[240px] rounded object-contain sm:h-[260px] sm:w-[260px]"
+              className="size-60 rounded-md object-contain"
             />
           ) : (
             <Skeleton
               aria-hidden="true"
-              className="h-[240px] w-[240px] bg-muted sm:h-[260px] sm:w-[260px]"
+              className="size-60 bg-muted"
             />
           )}
         </div>
 
         {/* Fallback metadata section */}
-        <div className="w-full space-y-3 rounded border border-border bg-card p-3.5 text-xs">
+        <div className="w-full space-y-3 rounded-lg border border-border bg-card p-3 text-xs">
           <div className="flex items-center justify-between border-b border-border pb-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               Manual Pairing Fallback
             </span>
             <Badge
               variant="outline"
-              className="text-[10px] text-muted-foreground"
+              className="text-xs text-muted-foreground"
             >
               Protocol: WebSocket / Mesh
             </Badge>
@@ -105,7 +105,7 @@ export default function ConnectView() {
           {/* Connect URL Fallback */}
           <div>
             <div className="flex items-center justify-between pb-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 Connect URL (Fallback):
               </span>
               <Button
@@ -113,12 +113,12 @@ export default function ConnectView() {
                 variant="ghost"
                 size="xs"
                 onClick={handleCopyUrl}
-                className="text-[10px] uppercase text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground hover:text-foreground"
               >
                 {copied ? "Copied to Clipboard!" : "Copy URL"}
               </Button>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded border border-border bg-background px-2.5 py-1.5 text-xs">
+            <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs">
               <Link
                 to="/client"
                 className="truncate text-foreground hover:underline"
@@ -130,7 +130,7 @@ export default function ConnectView() {
                 variant="secondary"
                 size="xs"
                 asChild
-                className="flex-shrink-0 text-[10px] font-bold uppercase"
+                className="shrink-0 text-xs font-medium"
               >
                 <Link to="/client">Open</Link>
               </Button>
@@ -139,21 +139,21 @@ export default function ConnectView() {
 
           {/* Mock Pairing Hash */}
           <div>
-            <span className="block pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="block pb-1 text-xs font-medium text-muted-foreground">
               Pairing Hash (Mock):
             </span>
-            <div className="truncate rounded border border-border bg-background px-2.5 py-1.5 text-[11px] text-foreground">
+            <div className="truncate rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground">
               {pairingHash}
             </div>
           </div>
 
           {/* Host User-Agent */}
           <div>
-            <span className="block pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="block pb-1 text-xs font-medium text-muted-foreground">
               Host User-Agent:
             </span>
-            <ScrollArea className="h-[60px] rounded border border-border bg-background">
-              <p className="p-2 text-[10px] leading-tight text-muted-foreground">
+            <ScrollArea className="h-16 rounded-md border border-border bg-background">
+              <p className="p-2 text-xs leading-tight text-muted-foreground">
                 {userAgent}
               </p>
             </ScrollArea>
@@ -165,11 +165,10 @@ export default function ConnectView() {
           <Button
             variant="outline"
             asChild
-            className="px-4 text-[11px] font-semibold uppercase"
           >
             <Link to="/dashboard">Return to Dashboard</Link>
           </Button>
-          <Button variant="default" asChild className="px-4 py-2">
+          <Button variant="default" asChild>
             <Link to="/client">Go to Client Send</Link>
           </Button>
         </div>
