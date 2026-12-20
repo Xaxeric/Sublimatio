@@ -32,8 +32,8 @@ export default function AppHeader({
     : "Expand sidebar panel";
 
   return (
-    <div className="flex flex-col justify-between gap-6 border-b border-border pb-6 lg:flex-row lg:items-center">
-      <div className="flex items-start gap-3">
+    <div className="flex flex-col justify-between gap-6 border-b border-border pb-6 md:flex-row md:items-end">
+      <div className="flex min-w-0 items-start gap-3">
         {onToggleSidebar && (
           <TooltipProvider>
             <Tooltip>
@@ -44,10 +44,10 @@ export default function AppHeader({
                   size="icon"
                   onClick={onToggleSidebar}
                   aria-label="Toggle sidebar panel"
-                  className="mt-0.5 h-9 w-9 flex-shrink-0"
+                  className="mt-0.5 shrink-0"
                 >
                   <svg
-                    className="h-5 w-5"
+                    className="size-4"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -69,8 +69,8 @@ export default function AppHeader({
             </Tooltip>
           </TooltipProvider>
         )}
-        <div>
-          <h1 className="text-2xl font-bold tracking-wide text-foreground sm:text-3xl">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {title}
           </h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -79,9 +79,9 @@ export default function AppHeader({
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5">
-        <Button type="button" onClick={onAction} className="px-4 py-2">
-          <Plus className="h-4 w-4" />
+      <div className="flex shrink-0 items-center gap-2">
+        <Button type="button" onClick={onAction}>
+          <Plus className="size-4" />
           {actionLabel}
         </Button>
       </div>

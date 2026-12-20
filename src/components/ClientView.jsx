@@ -107,12 +107,12 @@ export default function ClientView({ pushToast }) {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center p-4">
-      <Card className="relative z-10 w-full max-w-lg gap-0 p-6 py-6">
+      <Card className="relative z-10 w-full max-w-lg gap-0 p-6">
         <div className="pb-3">
-          <h2 className="text-lg font-bold tracking-wide text-foreground">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Client Node Transmission
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Send ephemeral payload directly to mesh buffer
           </p>
         </div>
@@ -123,7 +123,7 @@ export default function ClientView({ pushToast }) {
             variant="destructive"
             className="mt-4 text-xs"
           >
-            <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+            <AlertTriangle className="size-4 shrink-0" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -132,7 +132,7 @@ export default function ClientView({ pushToast }) {
           <div>
             <Label
               htmlFor="fileupload_id"
-              className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground"
+              className="mb-2 block text-xs font-medium text-muted-foreground"
             >
               Upload File
             </Label>
@@ -141,14 +141,14 @@ export default function ClientView({ pushToast }) {
               type="file"
               ref={fileRef}
               accept="image/png, image/jpeg, application/pdf"
-              className="h-auto px-3 py-2 text-xs text-muted-foreground file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-2.5 file:py-1 file:text-xs file:text-foreground"
+              className="h-auto px-3 py-1.5 text-xs text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-2.5 file:py-1 file:text-xs file:text-foreground"
             />
           </div>
 
           <div>
             <Label
               htmlFor="textform_id"
-              className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground"
+              className="mb-2 block text-xs font-medium text-muted-foreground"
             >
               Text / Clipboard Content:
             </Label>
@@ -158,15 +158,15 @@ export default function ClientView({ pushToast }) {
               value={text}
               onChange={(event) => setText(event.target.value)}
               placeholder="Type or paste payload here..."
-              className="px-3 py-2 text-xs"
+              className="px-3 py-2 text-sm"
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <Button variant="link" asChild className="px-0 text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">
+            <Button variant="link" asChild className="px-0 text-xs text-muted-foreground hover:text-foreground">
               <Link to="/dashboard">Back to Dashboard</Link>
             </Button>
-            <Button type="submit" className="px-6 py-2">
+            <Button type="submit">
               Transmit to Buffer
             </Button>
           </div>

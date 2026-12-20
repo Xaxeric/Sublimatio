@@ -91,7 +91,7 @@ function DeviceIcon({ type }) {
   if (type === "mobile") {
     return (
       <svg
-        className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground"
+        className="size-3.5 flex-shrink-0 text-muted-foreground"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -108,7 +108,7 @@ function DeviceIcon({ type }) {
   if (type === "desktop") {
     return (
       <svg
-        className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground"
+        className="size-3.5 flex-shrink-0 text-muted-foreground"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -124,7 +124,7 @@ function DeviceIcon({ type }) {
   }
   return (
     <svg
-      className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground"
+      className="size-3.5 flex-shrink-0 text-muted-foreground"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -185,24 +185,24 @@ export default function Sidebar({
 
       <aside
         className={
-          "fixed top-0 left-0 z-40 flex h-screen w-[240px] flex-col justify-between border-r border-border bg-card pt-6 pb-4 transition-transform duration-300 ease-in-out " +
+          "fixed top-0 left-0 z-40 flex h-screen w-60 flex-col justify-between border-r border-border bg-card pt-6 pb-4 transition-transform duration-300 ease-in-out " +
           (isOpen ? "translate-x-0" : "-translate-x-full")
         }
       >
         <div className="flex flex-col overflow-y-auto no-scrollbar">
           {/* Header branding & panel collapse toggle */}
-          <div className="flex items-start justify-between px-6 pt-1 pb-5">
+          <div className="flex items-start justify-between px-4 pt-1 pb-4">
             <div>
               <Link
                 to="/dashboard"
                 className="flex items-center gap-2 p-0 text-foreground"
               >
-                <span className="h-3 w-3 bg-foreground" />
-                <span className="text-xl font-bold tracking-wider">
+                <span className="h-3 w-3 rounded-sm bg-foreground" />
+                <span className="text-base font-semibold tracking-tight">
                   SUBLIMATIO
                 </span>
               </Link>
-              <span className="mt-1 block text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="mt-1 block text-xs text-muted-foreground">
                 Ephemeral Mesh v1.0
               </span>
             </div>
@@ -215,9 +215,9 @@ export default function Sidebar({
                 size="icon-sm"
                 onClick={onToggle}
                 title="Collapse sidebar panel"
-                className="h-7 w-7 border border-border"
+                className="border border-border"
               >
-                <ChevronsLeft className="h-4 w-4" />
+                <ChevronsLeft className="size-4" />
               </Button>
             )}
           </div>
@@ -225,7 +225,7 @@ export default function Sidebar({
 
           {/* Navigation Links */}
           <nav className="mt-4 space-y-1">
-            <span className="block px-6 pb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+            <span className="block px-4 pb-1 text-xs font-medium text-muted-foreground">
               Menu Navigation
             </span>
             {navItems.map((item) => (
@@ -233,9 +233,9 @@ export default function Sidebar({
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  "flex items-center gap-3 px-6 py-2 text-xs uppercase tracking-wide transition-colors " +
+                  "flex items-center gap-3 px-4 py-2 text-sm transition-colors " +
                   (isActive
-                    ? "border-r-2 border-foreground bg-accent font-semibold text-foreground"
+                    ? "border-r-2 border-foreground bg-accent font-medium text-foreground"
                     : "text-muted-foreground hover:text-foreground")
                 }
               >
@@ -243,7 +243,7 @@ export default function Sidebar({
                   <>
                     <svg
                       className={
-                        "h-4 w-4 " +
+                        "size-4 " +
                         (isActive ? "text-foreground" : item.iconClass)
                       }
                       fill="none"
@@ -260,36 +260,36 @@ export default function Sidebar({
           </nav>
 
           {/* Connected Device List Section */}
-          <div className="mt-6 px-6 pt-4">
-            <Separator className="mb-2.5" />
-            <div className="flex items-center justify-between pb-2.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="mt-6 px-4 pt-4">
+            <Separator className="mb-3" />
+            <div className="flex items-center justify-between pb-2">
+              <span className="text-xs font-medium text-muted-foreground">
                 Connected Devices
               </span>
               <Badge
                 variant="outline"
-                className="gap-1 rounded px-1.5 py-0.5 text-[9px] text-muted-foreground"
+                className="gap-1 px-1.5 text-xs text-muted-foreground"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
+                <span className="size-1.5 rounded-full bg-muted-foreground" />
                 {deviceList.length} Nodes
               </Badge>
             </div>
 
-            <ScrollArea className="h-[220px] pr-1">
+            <ScrollArea className="h-56 pr-1">
               <div className="pb-1">
                 <div className="space-y-1.5">
                   {deviceList.map((dev) => (
                   <div
                     key={dev.id}
-                    className="group flex items-center justify-between rounded border border-border bg-background p-2 transition-colors hover:border-foreground/40 hover:bg-accent"
+                    className="group flex items-center justify-between rounded-md border border-border bg-background p-2 transition-colors hover:border-foreground/40 hover:bg-accent"
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <DeviceIcon type={dev.type} />
                       <div className="min-w-0">
-                        <p className="truncate text-[11px] font-semibold text-foreground">
+                        <p className="truncate text-xs font-medium text-foreground">
                           {dev.name}
                         </p>
-                        <p className="truncate text-[9px] text-muted-foreground">
+                        <p className="truncate text-xs text-muted-foreground">
                           {dev.role} | {dev.ip}
                         </p>
                       </div>
@@ -299,12 +299,12 @@ export default function Sidebar({
                       {dev.payloadCount > 0 ? (
                         <Badge
                           variant="secondary"
-                          className="rounded px-1 py-0 text-[9px] font-bold"
+                          className="px-1 text-xs font-medium"
                         >
                           {dev.payloadCount} data
                         </Badge>
                       ) : (
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           idle
                         </span>
                       )}
@@ -318,15 +318,15 @@ export default function Sidebar({
         </div>
 
         {/* Footer actions: Logout */}
-        <div className="px-6 pt-3">
+        <div className="px-4 pt-3">
           <Separator className="mb-3" />
           <Button
             variant="ghost"
             asChild
-            className="justify-start gap-3 px-1 py-1.5 text-xs uppercase text-destructive hover:text-destructive/70"
+            className="w-full justify-start gap-3 px-2 text-destructive hover:text-destructive/70"
           >
             <Link to="/" onClick={handleLogout}>
-              <LogOut className="h-4 w-4" />
+              <LogOut className="size-4" />
               Logout Node
             </Link>
           </Button>

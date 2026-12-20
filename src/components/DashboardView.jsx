@@ -99,8 +99,8 @@ export default function DashboardView({
 
       <main
         className={
-          "relative z-10 flex min-h-screen flex-col gap-6 p-6 sm:p-8 transition-all duration-300 ease-in-out " +
-          (sidebarOpen ? "md:ml-[240px]" : "ml-0")
+          "relative z-10 flex min-h-screen flex-col gap-8 p-4 transition-[margin] duration-300 ease-in-out sm:p-8 " +
+          (sidebarOpen ? "md:ml-60" : "ml-0")
         }
       >
         <AppHeader
@@ -124,7 +124,7 @@ export default function DashboardView({
         />
 
         <section className="flex flex-1 flex-col space-y-3">
-          <div className="flex items-center justify-between px-2 text-xs uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center justify-between px-2 text-xs font-medium text-muted-foreground">
             <span>{ENTITY_NAME} Payload and Origin</span>
             <span>Circular TTL Expiration and Actions</span>
           </div>

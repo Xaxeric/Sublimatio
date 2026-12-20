@@ -10,7 +10,7 @@ export default function TtlRing({ remainingTTL, totalTTL }) {
   return (
     <span
       title={`${remainingTTL}s remaining of ${totalTTL}s`}
-      className="inline-flex h-9 min-w-12 flex-shrink-0 items-center justify-center rounded-md border border-border bg-muted px-2 text-xs font-semibold tabular-nums text-foreground"
+      className="inline-flex h-8 min-w-12 flex-shrink-0 items-center justify-center rounded-md border border-border bg-muted px-2 text-xs font-medium tabular-nums text-foreground"
     >
       {formatShortTTL(remainingTTL)}
     </span>

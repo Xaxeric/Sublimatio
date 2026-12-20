@@ -15,11 +15,11 @@ export default function SublimationLog({ logs }) {
   const [open, setOpen] = useState(true);
 
   return (
-    <Card className="mt-auto gap-0 p-4 py-4 sm:p-5">
+    <Card className="mt-auto gap-0 p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 bg-destructive" />
-          <h3 className="text-base font-bold uppercase tracking-wider text-foreground sm:text-lg">
+          <span className="size-2.5 bg-destructive" />
+          <h3 className="text-base font-semibold tracking-tight text-foreground">
             LOG{" "}
             <span className="font-normal text-muted-foreground">({logs.length})</span>
           </h3>
@@ -29,12 +29,12 @@ export default function SublimationLog({ logs }) {
           variant="outline"
           size="sm"
           onClick={() => setOpen((prev) => !prev)}
-          className="gap-1.5 px-2.5 text-xs hover:bg-accent sm:text-sm"
+          className="gap-1.5"
         >
           {open ? "Hide" : "Toggle View"}
           <ChevronDown
             className={
-              "h-3.5 w-3.5 transition-transform duration-300 " +
+              "size-3.5 transition-transform duration-300 " +
               (open ? "rotate-180" : "")
             }
           />
@@ -62,27 +62,27 @@ export default function SublimationLog({ logs }) {
                 Belum ada riwayat sublimasi.
               </p>
             )}
-            <ScrollArea className="max-h-[260px]">
+            <ScrollArea className="max-h-64">
               <div className="pb-1">
                 <div className="divide-y divide-border/60">
                   {logs.slice(0, 6).map((log, index) => (
                     <div
                       key={log.name + "-" + index}
-                      className="flex items-center justify-between border-b border-border/70 py-2.5 text-xs text-foreground sm:text-sm"
+                      className="flex items-center justify-between border-b border-border/70 py-2 text-xs text-foreground sm:text-sm"
                     >
                       <div className="flex items-center gap-2.5 truncate">
-                        <span className="h-2 w-2 flex-shrink-0 rounded-full bg-destructive" />
-                        <span className="truncate text-sm font-semibold text-foreground sm:text-base">
+                        <span className="size-2 flex-shrink-0 rounded-full bg-destructive" />
+                        <span className="truncate text-sm font-medium text-foreground">
                           {log.name}
                         </span>
                         <Badge
                           variant="outline"
-                          className="rounded px-1.5 py-0.5 text-xs font-medium uppercase text-muted-foreground"
+                          className="px-1.5 text-xs font-medium text-muted-foreground"
                         >
                           {log.type}
                         </Badge>
                       </div>
-                      <div className="flex flex-shrink-0 items-center gap-3.5 text-xs sm:text-sm">
+                      <div className="flex flex-shrink-0 items-center gap-3 text-xs sm:text-sm">
                         <span className="font-medium text-destructive">
                           {log.reason}
                         </span>

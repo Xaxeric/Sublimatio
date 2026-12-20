@@ -37,14 +37,14 @@ export default function FilterToolbar({
   onQueryChange,
 }) {
   return (
-    <div className="flex flex-col items-stretch justify-between gap-4 pt-2 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
       <Tabs value={filter} onValueChange={onFilterChange}>
-        <TabsList variant="line" className="h-auto gap-1.5 overflow-x-auto rounded-lg border border-border bg-muted p-1">
+        <TabsList variant="line" className="h-auto gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1">
           {FILTERS.map((option) => (
             <TabsTrigger
               key={option.value}
               value={option.value}
-              className="rounded px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider"
+              className="rounded-md px-3 py-1.5 text-xs font-medium"
             >
               {option.label}
             </TabsTrigger>
@@ -56,14 +56,14 @@ export default function FilterToolbar({
         <div className="flex items-center gap-2">
           <Label
             htmlFor="sort-select"
-            className="hidden text-xs uppercase tracking-wider text-muted-foreground sm:inline"
+            className="hidden text-xs font-normal text-muted-foreground sm:inline"
           >
             Sort:
           </Label>
           <Select value={sortBy} onValueChange={onSortChange}>
             <SelectTrigger
               id="sort-select"
-              className="w-auto min-w-[168px] px-2.5 py-2 text-xs"
+              className="w-auto min-w-40 text-xs"
             >
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
@@ -77,13 +77,13 @@ export default function FilterToolbar({
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Search items by name or content..."
-            className="py-2 pl-9 pr-4 text-xs"
+            className="pl-9 text-xs"
           />
         </div>
       </div>

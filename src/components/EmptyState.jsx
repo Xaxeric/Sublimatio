@@ -8,9 +8,9 @@ import { Card } from "@/components/ui/card";
 export default function EmptyState({ entityName = "Payload" }) {
   return (
     <Card className="my-auto flex w-full flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center border border-border bg-muted text-muted-foreground">
+      <div className="flex size-12 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
         <svg
-          className="h-7 w-7"
+          className="size-6"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -24,10 +24,10 @@ export default function EmptyState({ entityName = "Payload" }) {
         </svg>
       </div>
       <div>
-        <h4 className="text-lg font-bold uppercase tracking-wider text-foreground">
+        <h4 className="text-base font-semibold tracking-tight text-foreground">
           Belum ada data {entityName}
         </h4>
-        <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
+        <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
           Semua item transient sudah tersublimasi karena kedaluwarsa, atau tidak
           ada item yang cocok dengan filter dan pencarian Anda.
         </p>

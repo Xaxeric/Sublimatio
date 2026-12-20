@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Copy } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Modal from "./Modal.jsx";
@@ -55,22 +54,22 @@ export default function InspectModal({ payload, onClose, onCopy }) {
       }
     >
       <div className="grid grid-cols-3 gap-3 text-xs">
-        <div className="border border-border bg-muted p-2.5">
-          <span className="block text-[10px] uppercase text-muted-foreground">
+        <div className="rounded-md border border-border bg-muted p-2.5">
+          <span className="block text-xs font-medium text-muted-foreground">
             Type
           </span>
-          <span className="font-bold text-foreground">
+          <span className="font-medium text-foreground">
             {payload.type.toUpperCase()}
           </span>
         </div>
-        <div className="border border-border bg-muted p-2.5">
-          <span className="block text-[10px] uppercase text-muted-foreground">
+        <div className="rounded-md border border-border bg-muted p-2.5">
+          <span className="block text-xs font-medium text-muted-foreground">
             Origin Device
           </span>
           <span className="truncate text-foreground">{payload.device}</span>
         </div>
-        <div className="border border-border bg-muted p-2.5">
-          <span className="block text-[10px] uppercase text-muted-foreground">
+        <div className="rounded-md border border-border bg-muted p-2.5">
+          <span className="block text-xs font-medium text-muted-foreground">
             Expiration TTL
           </span>
           <span className="text-foreground">
@@ -82,10 +81,10 @@ export default function InspectModal({ payload, onClose, onCopy }) {
 
       {payload.type === "file" && payload.hash && (
         <div>
-          <span className="mb-1 block text-[11px] uppercase tracking-wider text-muted-foreground">
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">
             SHA-256 Fingerprint
           </span>
-          <p className="break-all border border-border bg-muted p-2.5 text-[11px] text-foreground">
+          <p className="break-all rounded-md border border-border bg-muted p-2.5 text-xs text-foreground">
             {payload.hash}
           </p>
         </div>
@@ -93,7 +92,7 @@ export default function InspectModal({ payload, onClose, onCopy }) {
 
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="block text-[11px] uppercase tracking-wider text-muted-foreground">
+          <span className="block text-xs font-medium text-muted-foreground">
             Payload Content
           </span>
           <Button
@@ -101,14 +100,14 @@ export default function InspectModal({ payload, onClose, onCopy }) {
             variant="outline"
             size="xs"
             onClick={handleCopy}
-            className="gap-1.5 px-2.5 text-[11px] uppercase tracking-wider"
+            className="gap-1.5"
             title="Copy payload content to clipboard"
           >
-            <Copy className="h-3.5 w-3.5" />
+            <Copy className="size-3.5" />
             {copied ? "Copied!" : "Copy"}
           </Button>
         </div>
-        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap break-all border border-border bg-muted p-3.5 text-xs text-foreground sm:text-sm">
+        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap break-all rounded-md border border-border bg-muted p-3 text-xs text-foreground sm:text-sm">
           {content}
         </pre>
       </div>
@@ -119,7 +118,6 @@ export default function InspectModal({ payload, onClose, onCopy }) {
           type="button"
           variant="secondary"
           onClick={onClose}
-          className="px-4 py-1.5 text-xs uppercase tracking-wider"
         >
           Close
         </Button>
