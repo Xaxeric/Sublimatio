@@ -5,15 +5,25 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   // Load backend/.env (DATABASE_URL, JWT_SECRET) without committing secrets.
-  process.loadEnvFile?.();
+  // A production container may inject env vars instead and have no .env file.
+  try {
+    process.loadEnvFile?.();
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+  }
 
   const app = await NestFactory.create(AppModule);
 
   // Helmet sets X-Content-Type-Options, X-Frame-Options, etc. on all responses.
   app.use(helmet());
 
-  // Aktifkan CORS agar frontend Vite (http://localhost:5173) dapat mengakses API
-  app.enableCors();
+  // Comma-separated CORS origins from env; local Vite default when unset.
+  const corsOrigin = process.env.CORS_ORIGIN?.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  app.enableCors({
+    origin: corsOrigin?.length ? corsOrigin : 'http://localhost:5173',
+  });
 
   // Aktifkan ValidationPipe secara global sesuai instruksi poin 5
   app.useGlobalPipes(

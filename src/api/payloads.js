@@ -3,7 +3,7 @@
  * Handles authentication and CRUD operations against http://localhost:3000.
  */
 
-const API_BASE = "http://localhost:3000";
+const API_BASE = (import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const PAYLOADS_URL = `${API_BASE}/payloads`;
 
 // Stable client-side auth store. The token is read on every request so a
