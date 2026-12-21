@@ -36,7 +36,7 @@ export class PayloadsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Helper: Generate mock SHA-256 hash
+   * Helper: Generate a sha256-format hash string
    */
   private generateHash(): string {
     const chars = '0123456789abcdef';

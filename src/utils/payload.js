@@ -89,14 +89,6 @@ export function tickPayloads(payloadList) {
   return survivors;
 }
 
-export function makeHash() {
-  return (
-    "sha256:" +
-    Math.random().toString(36).substring(2) +
-    Math.random().toString(36).substring(2)
-  );
-}
-
 export function countByType(payloadList) {
   return payloadList.reduce(
     (acc, payload) => {
